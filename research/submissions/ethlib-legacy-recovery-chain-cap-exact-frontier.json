@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact legacy signature recovery frontier with chain cap, 0 hypotheses",
+  "claim": "For the pinned EthLib legacy signature recovery, with zero extra hypotheses, admission is exact. A legacy v of 27 or 28 signs no chain and gives recovery id 0 or 1 at every fork, and those are the only chainless values. A chain is recovered exactly from Spurious Dragon on, exactly when v = 35 + 2 * chain + y with y the recovery id and the chain below 2^64, so the largest accepted v of that form, at chain 2^64 - 1 and id 1, and the first rejected one, at chain 2^64, are sharp. Every other v is rejected as an invalid signature: below 27, from 29 to 34 at every fork, at or above 35 before Spurious Dragon, and with a chain of 2^64 or more after it. The typed-transaction parity is accepted exactly for 0 and 1 and rejected from 2 on.",
+  "novelty": "Upstream EthLib at the pinned commit recovers the chain and recovery id from a legacy v in legacyRecovery and the parity of a typed transaction in parityRecovery, with an EthLib chain bound of 2^64 that no EIP fixes, but states no exact admission law for either. GitHub search returns no pull request mentioning legacyRecovery or parityRecovery. The nearest neighbour, closed #1489, classifies v, parity and chain-id extraction and round trips; it does not state the Spurious Dragon fork gate, the sharp 2^64 chain cap with its largest accepted and first rejected v, or the exact invalid-signature frontier. This result closes admission as bidirectional iffs for the chainless, chain-bound and error cases at every fork, plus the parity frontier and the boundary census 26, 27, 28, 29, 34, 35, 36 and the cap edge.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib/Execution/Transactions/Signature.lean (legacyRecovery, parityRecovery, signingInput)",
+      "relationship": "Pinned definitions under study; no definition is changed or wrapped and the statement names only upstream definitions. The 2^64 chain bound is EthLib's own, as its comment records."
+    },
+    {
+      "reference": "EIP-155 as pinned in EthLib@102cfcdc",
+      "relationship": "Normative source of the chain-bound form v = 35 + 2 * chain + recovery id from Spurious Dragon on, whose exact admission frontier this result classifies."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #1489 (transaction signature v, parity and chain-id classification, closed)",
+      "relationship": "Nearest closed neighbour classifying v, parity and chain-id extraction with round trips; it does not mention legacyRecovery or parityRecovery and states no fork gate, no sharp 2^64 chain cap edge and no exact error frontier."
+    },
+    {
+      "reference": "ethereum/EthLib@102cfcdc EthLib/Execution/Proofs/Transactions/Signature.lean (legacyRecovery_27, legacyRecovery_28, legacyRecovery_eip155, legacyRecovery_chain_ge, legacyRecovery_pre155, parityRecovery_eq_ok_iff)",
+      "relationship": "Upstream point and one-direction laws for the same functions; none packages the bidirectional chainless, chain-bound and error iffs with the cap-edge census proved here, and the artifact imports only the definition module."
+    }
+  ],
+  "research_direction": "EthLib legacy signature recovery: exact chainless and chain-bound admission, Spurious Dragon gate and 2^64 chain cap",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision check on 2026-12-20: GitHub PR search in MuncleUscles/pq-evm-blueprints returned 0 PRs mentioning legacyRecovery or parityRecovery, open or closed, and the research submission slug is absent from the 884 merged submission slugs. Nearest neighbour is closed #1489 v, parity and chain-id classification, distinguished above; the signature s-range family is open in #4223 and is not named here. Read the pinned EthLib Signature definitions at EthLib@102cfcdc and verified legacyRecovery and parityRecovery are unchanged from the local checkout (diff is comment wording only)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-legacy-recovery-chain-cap-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-legacy-recovery-chain-cap-exact-frontier.json --lean. Locally verified with Lean 4.36.0 against the pinned EthLib definitions: lean --trust=0 compiles clean and the axiom check shows only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after GitHub collision checks on the legacy signature recovery functions, stated the exact chainless, chain-bound and error admission frontier with the sharp 2^64 chain cap over the pinned EthLib definitions with zero self-defined helpers in the statement, and proved it in Lean 4.36.0."
+  },
+  "limitations": "The result classifies only which legacy v values and typed parities are admitted, and the chain and recovery id they give. It says nothing about the r and s ranges, sender recovery, the signing hash, or whether a transaction is valid; those are separate checks."
+}
