@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib SSZ assemble frontier: head/body decomposition, offset-overflow gate, zip truncation",
+  "claim": "For the pinned EthLib SSZ container assembly, which pairs each part with an inline flag by zip, the frontier is exact with no extra hypotheses. Assembly fails with the offset-overflow error carrying the total width exactly when the head width plus the body width of the zipped slots reaches 2^32, and it succeeds exactly when that total stays below 2^32, in which case the result is exactly the head bytes followed by the body bytes: inline parts sit in the head verbatim, variable parts contribute a four-byte offset to the head and their bytes to the body in order. The size of a successful result is exactly the head width plus the body width, the head and body sizes are exactly those widths, and both widths are the sums over the zipped slots of the per-slot contributions. Assembly depends only on the zipped slot list, so surplus flags or surplus parts past the zip truncation never change the outcome; the empty assembly is empty, a single inline part assembles to itself below the overflow gate, and a single variable part assembles to its four-byte offset followed by its bytes below the gate.",
+  "novelty": "Upstream EthLib at the pinned commit assembles SSZ containers in Ssz.assemble with headOf, bodiesOf, headWidth and bodyWidth, but the contribution track has no exact classification of the mixed inline/variable assembly. GitHub search in the blueprints track for assemble headOf bodiesOf and for headWidth bodyWidth returns no pull request, and the bricks index never mentions headOf, bodiesOf, headWidth or bodyWidth; its only SSZ assemble brick is the closed rebase of two all-variable offset tables (#4189), which assumes every part variable and says nothing about inline parts in the head, the zip truncation, or the width sums. The nearest neighbours are that rebase, the closed SSZ struct front-budget law (#3422), the closed offset-table deserialization law (#1796), and the open fixed-elements encoding frontier (#4994); none classifies the general assemble gate, the head/body decomposition, or the dependence on the zipped slots only, which are proved here as bidirectional iffs with a complete boundary census.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib@e01e5968 EthLib/Serialization/Ssz/Codec/Serialize.lean (Ssz.assemble, headOf, bodiesOf, headWidth, bodyWidth, bytesPerOffset)",
+      "relationship": "Pinned definitions under study; no definition is changed or wrapped and the statement names only the upstream assembly, head, body and width functions. The file is byte-identical at the pinned commit and the local checkout (verified by blob comparison on 2026-12-22)."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4189 (rebase two variable-width SSZ offset tables when joining encodings, closed)",
+      "relationship": "Nearest brick; it joins two all-variable encodings and rebases their offset tables, assuming no inline parts. It does not classify the general mixed assemble, its overflow gate, the width sums, or the zip truncation proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #3422 (ethlib-ssz-struct-front-budget-exact, closed) and PR #1796 (SSZ offset-table deserialize exact, closed)",
+      "relationship": "Struct front budget and offset-table deserialization laws; neither states the assemble success/error iff, the head/body byte decomposition, or the slot-only dependence proved here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #4994 (SSZ encodeFixedElements exact frontier, open)",
+      "relationship": "Fixed-elements encoding frontier, a different function with no offset table; it does not cover container assembly with variable parts."
+    }
+  ],
+  "research_direction": "EthLib SSZ serialization: exact head/body decomposition, offset-overflow gate and zip-truncation frontier of container assembly",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Collision check on 2026-12-22: GitHub PR search in MuncleUscles/pq-evm-blueprints for assemble headOf bodiesOf SSZ and for headWidth bodyWidth SSZ returned no pull request; the research slug ledger (1081 slugs) contains no assemble, head-body or offset-overflow slug; the bricks index (4535 bricks, generated 2026-12-22) never mentions headOf, bodiesOf, headWidth or bodyWidth, and its only SSZ assemble brick is the closed all-variable offset-table rebase (#4189). Nearest neighbours #4189, #3422, #1796 and open #4994 were read and distinguished in novelty and prior art. The pinned EthLib Serialize file at EthLib@e01e5968 is byte-identical to the local checkout by blob comparison."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-ssz-assemble-head-body-offset-overflow-exact-frontier.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-ssz-assemble-head-body-offset-overflow-exact-frontier.json --lean. Locally verified with Lean 4.36.0 against the pinned EthLib definitions: lean --trust=0 compiles clean and the axiom check shows only propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFFc4dF0699432CE147477b188a207EA393Cb4CF9",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the target after GitHub, slug-ledger and bricks collision checks on SSZ container assembly, stated the exact overflow-gate, head/body decomposition, width-sum and zip-truncation frontier over the pinned EthLib definitions with zero self-defined helpers in the statement, and proved it in Lean 4.36.0 by induction on the slot list."
+  },
+  "limitations": "The result classifies only the assembly step that turns flagged parts into container bytes. It says nothing about deserialization, merkleization, or which parts a given SSZ type marks inline; those are separate functions and stages."
+}
